@@ -31,5 +31,13 @@ dnf5 install -y \
 
 # Install globalprotect-openconnect
 curl -s -o /tmp/globalprotect-openconnect-latest.x86_64.rpm -L $(curl -s https://api.github.com/repos/yuezk/GlobalProtect-openconnect/releases/latest | jq -r '.assets[] | select(.name | contains ("x86_64.rpm")) | .browser_download_url' | head -n 1)
+### WORKAROUND for unsigned local packages, revert after package install.
+### Fedora 45 (rpm 6) enforces GPG signature verification for local RPMs by default (%_pkgverify_level all).
+### see the following for more details
+### https://fedoraproject.org/wiki/Changes/Enforcing_signature_checking_by_default
+### https://github.com/rpm-software-management/dnf5/issues/3042
+echo 'localpkg_gpgcheck=0' >> /etc/dnf/dnf.conf
 rpm-ostree install /tmp/globalprotect-openconnect-latest.x86_64.rpm
 rm -r -f /tmp/globalprotect-openconnect-latest.x86_64.rpm
+### WORKAROUND remove allowing unsigned local packages
+sed -i '/^localpkg_gpgcheck=/d' /etc/dnf/dnf.conf
