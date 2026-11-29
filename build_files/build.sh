@@ -4,7 +4,6 @@ set -ouex pipefail
 
 # Copy the contents of system_files/ of the git repo to /
 # cp -avf "/ctx/system_files"/. /
-
 ### Install packages
 
 # Packages can be installed from any enabled yum repo on the image.
@@ -36,8 +35,9 @@ curl -s -o /tmp/globalprotect-openconnect-latest.x86_64.rpm -L $(curl -s https:/
 ### see the following for more details
 ### https://fedoraproject.org/wiki/Changes/Enforcing_signature_checking_by_default
 ### https://github.com/rpm-software-management/dnf5/issues/3042
-echo 'localpkg_gpgcheck=0' >> /etc/dnf/dnf.conf
-rpm-ostree install /tmp/globalprotect-openconnect-latest.x86_64.rpm
+sed -i '$a localpkg_gpgcheck=0' /etc/dnf/dnf.conf
+dnf5 install -y \
+    /tmp/globalprotect-openconnect-latest.x86_64.rpm
 rm -r -f /tmp/globalprotect-openconnect-latest.x86_64.rpm
 ### WORKAROUND remove allowing unsigned local packages
 sed -i '/^localpkg_gpgcheck=/d' /etc/dnf/dnf.conf
